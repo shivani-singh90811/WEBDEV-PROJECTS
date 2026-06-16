@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Classroom Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #0b1120;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            padding: 20px;
+            background: #111827;
+            margin: 0;
+        }
+
+        #clock {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #00e5ff;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: #1e293b;
+            width: 240px;
+            padding: 20px;
+            margin: 15px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,255,255,0.2);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0,255,255,0.6);
+        }
+
+        .status {
+            font-size: 22px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            background-color: #00bcd4;
+            color: black;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #00e5ff;
+        }
+
+        canvas {
+            margin-top: 20px;
+            background: #111827;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Smart Classroom Energy Management</h1>
+<div id="clock"></div>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Motion Sensor</h3>
+        <div id="motion" class="status">Not Detected</div>
+        <button onclick="toggleMotion()">Simulate</button>
+    </div>
+
+    <div class="card">
+        <h3>Light Status</h3>
+        <div id="light" class="status">OFF</div>
+        <button onclick="toggleLight()">Toggle</button>
+    </div>
+
+    <div class="card">
+        <h3>Brightness</h3>
+        <div id="brightness" class="status">Low</div>
+        <button onclick="toggleBrightness()">Change</button>
+    </div>
+
+    <div class="card">
+        <h3>Energy Saved</h3>
+        <div class="status">32%</div>
+    </div>
+
+</div>
+
+<h2>Energy Usage Graph</h2>
+<canvas id="energyChart" width="600" height="250"></canvas>
+
+<script>
+    function toggleMotion() {
+        let m = document.getElementById("motion");
+        m.innerHTML = (m.innerHTML === "Not Detected") ? "Detected" : "Not Detected";
+    }
+
+    function toggleLight() {
+        let l = document.getElementById("light");
+        l.innerHTML = (l.innerHTML === "OFF") ? "ON" : "OFF";
+    }
+
+    function toggleBrightness() {
+        let b = document.getElementById("brightness");
+        b.innerHTML = (b.innerHTML === "Low") ? "High" : "Low";
+    }
+
+    // Live Clock
+    function updateClock() {
+        const now = new Date();
+        document.getElementById("clock").innerHTML =
+            "Current Time: " + now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+
+    // Fake Energy Graph
+    const canvas = document.getElementById("energyChart");
+    const ctx = canvas.getContext("2d");
+
+    const data = [20, 35, 30, 50, 40, 60, 45];
+
+    function drawGraph() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.strokeStyle = "#00e5ff";
+        ctx.lineWidth = 3;
+
+        for (let i = 0; i < data.length; i++) {
+            let x = i * 80 + 50;
+            let y = canvas.height - data[i] * 3;
+
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+
+        ctx.stroke();
+    }
+
+    drawGraph();
+</script>
+
+</body>
+</html>

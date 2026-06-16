@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body>
+<button onclick="sendData()">Send Test Data</button>
+
+<script>
+function sendData(){
+fetch("http://localhost:3000/update",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify({
+motion:1,
+light:Math.floor(Math.random()*1023),
+relay:1
+})
+});
+}
+</script>
+
+</body>
+</html>

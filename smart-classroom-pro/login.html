@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<style>
+body{
+background:#0f2027;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:sans-serif;
+}
+.box{
+background:#203a43;
+padding:40px;
+border-radius:15px;
+}
+input{
+display:block;
+margin:10px 0;
+padding:10px;
+width:200px;
+}
+button{
+padding:10px;
+width:100%;
+}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Smart IoT Login</h2>
+<input type="text" id="user" placeholder="Username">
+<input type="password" id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<script>
+function login(){
+const u=document.getElementById("user").value;
+const p=document.getElementById("pass").value;
+
+if(u==="admin" && p==="1234"){
+localStorage.setItem("auth","true");
+window.location="index.html";
+}else{
+alert("Wrong credentials");
+}
+}
+</script>
+</body>
+</html>

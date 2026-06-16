@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Classroom Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+margin:0;
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+}
+
+.sidebar{
+position:fixed;
+width:220px;
+height:100%;
+background:rgba(0,0,0,0.6);
+padding:20px;
+box-shadow:0 0 20px black;
+}
+
+.sidebar h2{
+color:#00f2ff;
+}
+
+.main{
+margin-left:240px;
+padding:30px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+box-shadow:0 0 20px rgba(0,255,255,0.3);
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.03);
+}
+
+.status-dot{
+height:12px;
+width:12px;
+border-radius:50%;
+display:inline-block;
+margin-left:8px;
+}
+
+.online{background:#00ff00;box-shadow:0 0 10px #00ff00;}
+.offline{background:red;box-shadow:0 0 10px red;}
+
+.big{
+font-size:28px;
+font-weight:bold;
+}
+
+canvas{
+background:white;
+border-radius:10px;
+padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>SMART IOT</h2>
+<p>UNO Based System</p>
+<hr>
+<p>Dashboard</p>
+<p>Analytics</p>
+<p>Logs</p>
+</div>
+
+<div class="main">
+
+<h1>Smart Classroom Automation 
+<span class="status-dot online"></span>
+</h1>
+
+<div class="card">
+<h3>Motion Status</h3>
+<div class="big" id="motion">Loading...</div>
+</div>
+
+<div class="card">
+<h3>Light Intensity</h3>
+<div class="big" id="light">Loading...</div>
+</div>
+
+<div class="card">
+<h3>Relay Status</h3>
+<div class="big" id="relay">Loading...</div>
+</div>
+
+<div class="card">
+<h3>Energy Saved (kWh)</h3>
+<div class="big" id="energy">0</div>
+</div>
+
+<div class="card">
+<h3>Energy Analytics</h3>
+<canvas id="energyChart"></canvas>
+</div>
+
+<div class="card">
+<h3>Activity Logs</h3>
+<ul id="logs"></ul>
+</div>
+
+</div>
+
+<script>
+if(localStorage.getItem("auth")!=="true"){
+window.location="login.html";
+}
+const ctx=document.getElementById('energyChart').getContext('2d');
+
+const chart=new Chart(ctx,{
+type:'line',
+data:{
+labels:[],
+datasets:[{
+label:'Energy Saved',
+data:[],
+borderColor:'#00f2ff',
+borderWidth:2,
+fill:false
+}]
+}
+});
+
+async function fetchData(){
+const res=await fetch("http://localhost:3000/data");
+const data=await res.json();
+
+document.getElementById("motion").innerText=
+data.motion==1?"Motion Detected":"No Motion";
+
+document.getElementById("light").innerText=data.light;
+
+document.getElementById("relay").innerText=
+data.relay==1?"ON":"OFF";
+
+// document.getElementById("energy").innerText=data.energySaved;
+animateValue("energy", data.energySaved);
+
+const logs=document.getElementById("logs");
+logs.innerHTML="";
+data.logs.slice(0,5).forEach(log=>{
+const li=document.createElement("li");
+li.innerText=log.time+" - "+log.status;
+logs.appendChild(li);
+});
+
+chart.data.labels.push(new Date().toLocaleTimeString());
+chart.data.datasets[0].data.push(data.energySaved);
+
+if(chart.data.labels.length>10){
+chart.data.labels.shift();
+chart.data.datasets[0].data.shift();
+}
+
+chart.update();
+}
+
+fetchData();
+setInterval(fetchData,2000);
+
+function animateValue(id, end){
+  let obj=document.getElementById(id);
+  let start=0;
+  let duration=500;
+  let stepTime=Math.abs(Math.floor(duration/end));
+  let timer=setInterval(()=>{
+    start+=0.001;
+    obj.innerText=start.toFixed(3);
+    if(start>=end){
+      clearInterval(timer);
+      obj.innerText=end.toFixed(3);
+    }
+  },20);
+}
+</script>
+
+</body>
+</html>
